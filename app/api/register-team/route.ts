@@ -1,6 +1,19 @@
 // @ts-nocheck
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+
+const createRegistrationClient = () => {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    throw new Error("Missing required server-side Supabase configuration.");
+  }
+
+  return createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+};
 
 export async function POST(req: Request) {
   try {
@@ -74,9 +87,10 @@ export async function POST(req: Request) {
 
     // Get current year
     const currentYear = new Date().getFullYear();
+    const supabaseAdmin = createRegistrationClient();
 
     // Fetch existing teams for current year only
-    const { data: existingTeams, error: fetchError } = await supabase
+    const { data: existingTeams, error: fetchError } = await supabaseAdmin
       .from("teams")
       .select("teamName, teacherEmail, teacherIC, teamMembers")
       .eq("competition_year", currentYear)
@@ -121,7 +135,7 @@ export async function POST(req: Request) {
     }
 
     // Insert new team WITH competition_year explicitly set
-    const { data, error } = await supabase.from("teams").insert([
+    const { data, error } = await supabaseAdmin.from("teams").insert([
       {
         teamName,
         teacherEmail,
@@ -156,7 +170,8 @@ export async function POST(req: Request) {
 export async function GET() {
   try {
     const currentYear = new Date().getFullYear();
-    const { data, error } = await supabase
+    const supabaseAdmin = createRegistrationClient();
+    const { data, error } = await supabaseAdmin
       .from("teams")
       .select("teamName")
       .eq("competition_year", currentYear)
