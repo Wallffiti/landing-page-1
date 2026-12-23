@@ -35,3 +35,9 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 # landing-page-1
+
+## Supabase environment
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for browser-side features. The public registration API also requires `SUPABASE_SERVICE_ROLE_KEY` on the server so it can validate duplicate registrations and insert teams after direct anon access to `teams` is revoked. Never prefix this key with `NEXT_PUBLIC_` or expose it to client code.
+
+Configure the server key in local `.env.local` and the deployment environment before applying the `teams` RLS migration in the admin dashboard repository.
